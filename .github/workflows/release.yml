@@ -1,0 +1,41 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: [yt-chrono-playlist.user.js]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        id: v
+        run: echo "version=$(sed -nE 's#^// @version[[:space:]]+##p' yt-chrono-playlist.user.js)" >> "$GITHUB_OUTPUT"
+
+      - name: Publish release if this version is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          tag="v$VERSION"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists; skipping."; exit 0
+          fi
+          # Pull this version's section from the changelog, if present
+          notes=$(awk -v v="$VERSION" '
+            $0 ~ "^## \\[" v "\\]" {grab=1; next}
+            grab && /^## \[/ {exit}
+            grab {print}
+          ' CHANGELOG.md)
+          [ -n "$notes" ] || notes="Release $tag"
+          notes="$notes
+
+          **[Install / update](https://raw.githubusercontent.com/${{ github.repository }}/main/yt-chrono-playlist.user.js)**"
+          gh release create "$tag" yt-chrono-playlist.user.js --title "$tag" --notes "$notes"

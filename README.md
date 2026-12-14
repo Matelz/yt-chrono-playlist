@@ -1,54 +1,79 @@
+<div align="center">
+
 # 🕒 YouTube Chronological Playlist
 
-A tiny [Tampermonkey](https://www.tampermonkey.net/) userscript that adds a discreet **Chrono** button to YouTube watch pages. One click reopens the current video inside an auto-generated playlist of the channel's uploads in **chronological order**, starting from that video.
+**Watch any channel from any video onward, in the order it was uploaded. One click.**
 
-Under the hood it just rewrites the URL to:
+[![Install](https://img.shields.io/badge/Install-Tampermonkey-00485B?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Matelz/yt-chrono-playlist/main/yt-chrono-playlist.user.js)
 
+[![Version](https://img.shields.io/github/v/release/Matelz/yt-chrono-playlist?label=version&color=8ab4f8)](https://github.com/Matelz/yt-chrono-playlist/releases)
+[![CI](https://github.com/Matelz/yt-chrono-playlist/actions/workflows/ci.yml/badge.svg)](https://github.com/Matelz/yt-chrono-playlist/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+![No permissions](https://img.shields.io/badge/@grant-none-lightgrey)
+
+<img src="assets/preview.svg" alt="Preview of the Chrono button next to the Subscribe button" width="760">
+
+</div>
+
+---
+
+## ✨ What it does
+
+YouTube can build an auto-generated playlist of a channel's uploads in **chronological order**, starting from a given video. You get it by adding `&list=ULcxqQ59vzyTk` to the video URL, but nobody wants to type that.
+
+This userscript adds a discreet **Chrono** button next to **Subscribe**. Click it and the video reopens inside that playlist:
+
+```diff
+- https://www.youtube.com/watch?v=VIDEO_ID
++ https://www.youtube.com/watch?v=VIDEO_ID&list=ULcxqQ59vzyTk
 ```
-https://www.youtube.com/watch?v=<VIDEO_ID>&list=ULcxqQ59vzyTk
-```
 
-Great for binge-watching a series, a course, or a creator's back catalogue in the order it was published — without hunting for a playlist that may not exist.
+It's useful for series, courses, devlogs, or catching up on a creator's back catalogue in order, without hunting for a playlist that may not exist.
 
-## Install
+## 📦 Install
 
-1. Install the [Tampermonkey](https://www.tampermonkey.net/) extension (Chrome, Firefox, Edge, Safari, Opera).
-2. Click **[Install the script](https://raw.githubusercontent.com/Matelz/yt-chrono-playlist/main/yt-chrono-playlist.user.js)** — Tampermonkey will open an install prompt.
-3. Open any YouTube video. The **🕒 Chrono** button sits right next to the Subscribe button.
+1. Install **[Tampermonkey](https://www.tampermonkey.net/)** for Chrome, Firefox, Edge, Safari or Opera. Violentmonkey also works.
+2. Click **[Install the script](https://raw.githubusercontent.com/Matelz/yt-chrono-playlist/main/yt-chrono-playlist.user.js)**. Tampermonkey opens an install prompt.
+3. Open any YouTube video. The **🕒 Chrono** button sits right after **Subscribe**.
 
-Updates are picked up automatically through Tampermonkey's update check.
+Updates install automatically through Tampermonkey's update check.
 
-## Usage
+## 🖱️ Usage
 
-| State | What you see | Click does |
+| State | Button | Click |
 | --- | --- | --- |
-| Normal video | Faded **Chrono** pill, brightens on hover | Reloads the video in the chronological playlist |
-| Chronological list already active | Outlined pill | Nothing |
+| Regular video | Faded pill, brightens on hover | Reloads the video in the chronological playlist |
+| Chronological list already active | Outlined pill | Does nothing |
 
-- Any existing `list=` / `index=` parameters are dropped.
-- A timestamp (`&t=`) in the URL is kept.
+- Any existing `list=` / `index=` parameters are replaced.
+- A timestamp (`&t=`) is kept.
 
-## How it works
+## ⚙️ How it works
 
-- **SPA-aware** — YouTube navigates without full page loads, so the script listens to `yt-navigate-finish` / `yt-page-data-updated` and a throttled `MutationObserver` to (re)inject the button whenever YouTube re-renders the page.
-- **Trusted Types–safe** — YouTube blocks `innerHTML`; the icon is built with `createElementNS`, so there are no console errors.
-- **Theme-aware** — styling uses YouTube's own CSS variables, so it fits both light and dark mode.
-- **No permissions** — `@grant none`, no network requests, no data collected.
+- **SPA-aware.** YouTube changes pages without full reloads, so the script listens to `yt-navigate-finish` / `yt-page-data-updated` and uses a throttled `MutationObserver` to re-inject the button whenever YouTube re-renders.
+- **Trusted Types–safe.** YouTube blocks `innerHTML`, so the icon is built with `createElementNS` and causes no console errors.
+- **Theme-aware.** It's styled with YouTube's own CSS variables, so it matches light and dark mode.
+- **Private by design.** It runs with `@grant none`, makes no network requests and collects nothing.
 
-## Customising
+## 🛠️ Customising
 
-Open the script in the Tampermonkey editor:
+Edit the script in the Tampermonkey dashboard:
 
-- **Button position** — change the `anchor` selector in `inject()` (e.g. `#top-level-buttons-computed` puts it next to Like/Share).
-- **Label** — change `'Chrono'` in `createButton()`.
-- **Playlist ID** — change `LIST_ID` at the top.
+| What | Where |
+| --- | --- |
+| Button position | `anchor` selector in `inject()` (e.g. `#top-level-buttons-computed` puts it next to Like/Share) |
+| Label | `'Chrono'` in `createButton()` |
+| Playlist ID | `LIST_ID` at the top |
 
-## Contributing
+> [!NOTE]
+> Local edits are overwritten when an update installs. To keep your changes, turn off updates for the script in Tampermonkey's settings.
 
-Issues and pull requests are welcome. YouTube changes its markup regularly — if the button disappears, please open an issue with your browser and a screenshot.
+## 🤝 Contributing
 
-Remember to bump `@version` in the header for any change so Tampermonkey users receive the update.
+Issues and PRs are welcome. YouTube changes its markup often, so if the button disappears, please [open a bug report](https://github.com/Matelz/yt-chrono-playlist/issues/new?template=bug_report.yml).
 
-## License
+When changing the script, **bump `@version`** in the header and add an entry to [CHANGELOG.md](CHANGELOG.md). CI checks the version bump on PRs, and a release is published automatically when the new version lands on `main`.
+
+## 📄 License
 
 [MIT](LICENSE) © 2026 Matt

@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Syntax check
+        run: node --check yt-chrono-playlist.user.js
+
+      - name: Validate userscript header
+        run: |
+          f=yt-chrono-playlist.user.js
+          for key in name namespace version description match updateURL downloadURL; do
+            grep -Eq "^// @${key}[[:space:]]+\S" "$f" || { echo "::error file=$f::Missing @$key"; exit 1; }
+          done
+          grep -Eq '^// @version[[:space:]]+[0-9]+\.[0-9]+\.[0-9]+$' "$f" \
+            || { echo "::error file=$f::@version must be semver (x.y.z)"; exit 1; }
+
+      - name: Require @version bump on PRs that change the script
+        if: github.event_name == 'pull_request'
+        run: |
+          f=yt-chrono-playlist.user.js
+          base=${{ github.event.pull_request.base.sha }}
+          if git diff --quiet "$base" HEAD -- "$f"; then
+            echo "Script unchanged; no bump needed."; exit 0
+          fi
+          old=$(git show "$base:$f" | sed -nE 's#^// @version[[:space:]]+##p')
+          new=$(sed -nE 's#^// @version[[:space:]]+##p' "$f")
+          if [ "$old" = "$new" ]; then
+            echo "::error file=$f::Script changed but @version is still $old. Bump it so Tampermonkey users get the update."
+            exit 1
+          fi
+          echo "Version bump: $old -> $new"
