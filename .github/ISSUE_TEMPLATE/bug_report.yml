@@ -1,0 +1,41 @@
+name: 🐛 Bug report
+description: The button is missing, misplaced, or doesn't work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Example video URL
+      placeholder: https://www.youtube.com/watch?v=...
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Chrome 131 / Firefox 133 / ...
+    validations:
+      required: true
+  - type: dropdown
+    id: manager
+    attributes:
+      label: Userscript manager
+      options: [Tampermonkey, Violentmonkey, Other]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Script version
+      description: Shown in the Tampermonkey dashboard
+      placeholder: 1.0.0
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshot / console errors
+      description: A screenshot of the area under the video helps a lot.
